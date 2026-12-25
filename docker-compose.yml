@@ -112,7 +112,7 @@ services:
   # install. Putting it in the application image would ship the test fixture
   # inside the artifact.
   flaky-upstream:
-    image: &node-image node:26-alpine@sha256:0b36e8c136b94cd4fcf02188228e76c31ad5872eef3fec8cbd2eee500cfd9e80
+    image: &node-image node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
     working_dir: /app
     volumes: ["$HOST_WORKSPACE_FOLDER/infra/flaky-upstream.mjs:/app/flaky-upstream.mjs:ro"]
     command: node flaky-upstream.mjs
@@ -168,7 +168,7 @@ services:
   # for the two aggregator instances below, unless COORDINATION points them at
   # the postgres service instead.
   redis:
-    image: redis:8-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     # AOF, because this is the checkpoint store. Without persistence a restart
     # loses every checkpoint, and a newly promoted leader resumes from nothing
     # rather than from where the last one stopped — a sequence reset, which is
@@ -187,7 +187,7 @@ services:
   #     docker compose --profile postgres up -d
   # The aggregators create their tables on the first call that reaches it.
   postgres:
-    image: postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     profiles: [postgres]
     environment:
       POSTGRES_USER: egress
@@ -207,7 +207,7 @@ services:
   # payments-provider.work's depth climb during an outage and drain on the
   # ramp back — the single most legible view of what this fleet does.
   rabbitmq:
-    image: rabbitmq:4.3-management-alpine@sha256:3ef7f7e89fed709a78f79b8b5f4e30e1312a1d4089da752e23595566d9d61a95
+    image: rabbitmq:4.4-management-alpine@sha256:6d46b6db6905068152b2930d3301ec7a8ab5ed4b287e2c8f57f23c86a338cd5a
     # The broker's data lives under its node name, rabbit@<hostname>, and a
     # container's default hostname is its id. Without this, every recreation
     # booted a new, empty node beside the last one's queues: the volume held
@@ -411,7 +411,7 @@ services:
   # Scrapes the aggregator's /metrics (same registry the console reads from)
   # plus each Envoy's native /stats/prometheus. See monitoring/prometheus.yml.
   prometheus:
-    image: prom/prometheus:v3.15.0@sha256:efd719c99d83b060d9daefdcf00360461adf279f45ef5391f8d111892118753e
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     volumes:
       - $HOST_WORKSPACE_FOLDER/infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - $HOST_WORKSPACE_FOLDER/infra/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
@@ -430,7 +430,7 @@ services:
   # them nowhere until now, which is the same failure shape the rules are about:
   # something that looks fine because it is running.
   alertmanager:
-    image: prom/alertmanager:v0.34.1@sha256:e9733bafb1bdef9b00e25a21f8f99dc26a22224bf16641ad754d1649f4c3357a
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
     volumes:
       - $HOST_WORKSPACE_FOLDER/infra/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     restart: unless-stopped
@@ -452,7 +452,7 @@ services:
     deploy: *limits-tiny
 
   grafana:
-    image: grafana/grafana:13.2.3@sha256:b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       # Viewer, not Editor: the dashboard is provisioned from a file in this
@@ -476,7 +476,7 @@ services:
   # is complete and it is clear which it was.
   otel-collector:
     profiles: [tracing]
-    image: otel/opentelemetry-collector-contrib:0.162.0@sha256:39923a8e431bd1f57be82411999d389fcfe40857492e4365456d97a4c1f74be6
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
     command: ["--config=/etc/otel/config.yaml"]
     volumes:
       - $HOST_WORKSPACE_FOLDER/infra/otel-collector.yaml:/etc/otel/config.yaml:ro
@@ -491,7 +491,7 @@ services:
   # cost a lot in production. v1, and its all-in-one image, is end of life.
   jaeger:
     profiles: [tracing]
-    image: jaegertracing/jaeger:2.22.0@sha256:836b967b5abcf1f7758066aa6b348619267a2f1459f72d472840570f9bd88a17
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
     restart: unless-stopped
     ports: ["16686:16686"]
     networks: [default, devcontainer]
