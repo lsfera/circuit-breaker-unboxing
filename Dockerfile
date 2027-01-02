@@ -10,7 +10,7 @@
 # that the thing you tested is the thing you ship. This digest is node v26.8.2.
 # To refresh: docker pull node:26-alpine && docker inspect --format \
 #   '{{index .RepoDigests 0}}' node:26-alpine
-ARG NODE_IMAGE=node:26-alpine@sha256:0b36e8c136b94cd4fcf02188228e76c31ad5872eef3fec8cbd2eee500cfd9e80
+ARG NODE_IMAGE=node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 
 # ---------------------------------------------------------------------------
 # deps — the workspace's production dependencies, and nothing else.
